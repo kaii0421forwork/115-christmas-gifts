@@ -250,6 +250,14 @@ footer small{display:block;opacity:.85;font-family:"Chiron GoRound TC",sans-seri
 </main>
 <footer>致謝　感謝這學期的每一位同學 🎄<small>祝 論文順利、口試圓滿、Reviewer 2 手下留情。二月見！</small></footer>
 
+<style>
+#music{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:20;min-height:52px;padding:0 20px;background:var(--gold);color:#3b2a24;box-shadow:0 4px 0 #d99a1f,0 8px 20px #0003;font-size:17px}
+#music[aria-pressed=true]{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red2),0 8px 20px #0003}
+#music[aria-pressed=true] span{display:inline-block;animation:bob .6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px) rotate(-10deg)}}
+</style>
+<button id="music" aria-pressed="false" title="播放或暫停聖誕配樂"><span>🎵</span> 聖誕配樂</button>
+
 <dialog id="dlg">
   <h2 style="font-size:24px">確定要撤稿重投？</h2>
   <p>目前的配對和已抽結果都會清掉，名單會保留。</p>
@@ -397,7 +405,54 @@ $('no').onclick=()=>$('dlg').close();
 $('yes').onclick=()=>{S.pairs=null;S.drawn=[];S.list=[];save();$('dlg').close();$('idle').hidden=false;$('defend').hidden=true;$('orn').hidden=true;$('who').textContent='';$('res').textContent='';tab('setup')};
 
 const cv=$('fx'),cx=cv.getContext('2d');let parts=[],raf=0;
-function confettiAt(host){host.style.position='relative';host.appendChild(cv);parts=[];confetti()}
+function confettiAt(host){host.style.position='relative';host.appendChild(cv);parts=[];confetti();chime()}
+
+// 聖誕配樂：音樂盒音色合成公版旋律（Jingle Bells、We Wish You a Merry Christmas）
+const NOTE={G3:196,A3:220,B3:246.94,C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880,C6:1046.5};
+const SONGS=[
+ {bpm:150,m:'E5 1,E5 1,E5 2,E5 1,E5 1,E5 2,E5 1,G5 1,C5 1.5,D5 .5,E5 4,F5 1,F5 1,F5 1.5,F5 .5,F5 1,E5 1,E5 1,E5 .5,E5 .5,E5 1,D5 1,D5 1,E5 1,D5 2,G5 2,E5 1,E5 1,E5 2,E5 1,E5 1,E5 2,E5 1,G5 1,C5 1.5,D5 .5,E5 4,F5 1,F5 1,F5 1,F5 1,F5 1,E5 1,E5 1,E5 .5,E5 .5,G5 1,G5 1,F5 1,D5 1,C5 4',
+  b:'C4 4,C4 4,C4 4,C4 4,F4 4,C4 4,G3 4,G3 4,C4 4,C4 4,C4 4,C4 4,F4 4,C4 4,G3 4,C4 4'},
+ {bpm:120,m:'G4 1,C5 1,C5 .5,D5 .5,C5 .5,B4 .5,A4 1,A4 1,A4 1,D5 1,D5 .5,E5 .5,D5 .5,C5 .5,B4 1,G4 1,G4 1,E5 1,E5 .5,F5 .5,E5 .5,D5 .5,C5 1,A4 1,G4 .5,G4 .5,A4 1,D5 1,B4 1,C5 3',
+  b:'R 1,C4 3,F4 3,D4 3,G3 3,E4 3,F4 3,G3 3,C4 3'}
+];
+const parse2=s=>s.split(',').map(x=>{const[n,d]=x.trim().split(' ');return[n,+d]});
+let ac=null,master=null,playing=false,nextT=null,songIx=0;
+function tone(f,t,dur,vol,ctx=ac,out=master){
+  [[1,1],[2,.35],[3,.12],[4.2,.05]].forEach(([h,a])=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';o.frequency.value=f*h;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.008);
+    g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(dur,.25)*1.6/h+.15);
+    o.connect(g);g.connect(out);o.start(t);o.stop(t+dur*2+.5);
+  });
+}
+function playSong(){
+  if(!playing)return;
+  const s=SONGS[songIx++%SONGS.length],beat=60/s.bpm;let t=ac.currentTime+.15,tb=t;
+  for(const[n,d]of parse2(s.m)){tone(NOTE[n],t,d*beat,.22);t+=d*beat}
+  for(const[n,d]of parse2(s.b)){if(n!=='R'){tone(NOTE[n]/2,tb,d*beat,.10);tone(NOTE[n],tb+beat*(d>3?2:1),beat,.05)}tb+=d*beat}
+  nextT=setTimeout(playSong,(t-ac.currentTime+beat*2)*1000);
+}
+function chime(){
+  if(!playing||!ac)return;
+  const t=ac.currentTime;['C6','G5','E5','C5'].reverse().forEach((n,k)=>tone(NOTE[n]||NOTE.C6,t+k*.09,.4,.12));
+}
+$('music').onclick=async()=>{
+  const b=$('music');
+  if(playing){
+    playing=false;clearTimeout(nextT);
+    try{master.gain.setTargetAtTime(0,ac.currentTime,.15);const old=ac;setTimeout(()=>old.close(),600)}catch(e){}
+    ac=null;b.setAttribute('aria-pressed','false');b.lastChild.textContent=' 聖誕配樂';return;
+  }
+  try{
+    ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+    master=ac.createGain();master.gain.value=.7;
+    const delay=ac.createDelay();delay.delayTime.value=.23;const fb=ac.createGain();fb.gain.value=.22;
+    master.connect(ac.destination);master.connect(delay);delay.connect(fb);fb.connect(delay);fb.connect(ac.destination);
+    playing=true;songIx=0;playSong();
+    b.setAttribute('aria-pressed','true');b.lastChild.textContent=' 播放中（點一下暫停）';
+  }catch(e){b.lastChild.textContent=' 此瀏覽器無法播放'}
+};
 function confetti(){
   if(reduce)return;
   const r=cv.getBoundingClientRect();if(!r.width)return;cv.width=r.width;cv.height=r.height;
