@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>歲末交換禮物抽籤</title>
+<meta name="claude:search" content="以論文為禮物主題的班級歲末交換禮物抽籤頁，以及依禮物編號輪流上台的答辯計時器。輸入參加名單後自動編號，產生不會抽到自己的配對，可逐一上台抽號或一次全部配對，結果以引用文獻編號呈現。奶油底、紅綠配色、飄雪與燈串的可愛聖誕風格，類似交換禮物抽籤機或 Secret Santa 抽籤器。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Chiron+GoRound+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#e2545a;--red2:#c23b42;--green:#2f8f63;--green2:light-dark(#e3f3ea,#1d3a2d);--gold:#f5bf45;--bg:light-dark(#fff7ee,#17221d);--paper:light-dark(#fff,#203029);--ink:light-dark(#3b2a24,#f6ece0);--mute:light-dark(#8a7468,#bcc9c0);--line:light-dark(#f1dccb,#33493d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Chiron GoRound TC","Huninn",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.cute{font-family:"Huninn","Chiron GoRound TC",sans-serif;font-weight:400;line-height:1.15;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+button,select,textarea,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;font-family:"Huninn",sans-serif;transition:transform .15s}
+button:not(:disabled):active{transform:scale(.96)}
+button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pri{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red2)}.sec{background:var(--paper);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+button:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--green);color:#fff;position:relative;overflow:hidden;padding:44px 0 0}
+.lights{position:absolute;top:0;left:0;right:0;height:34px;background:radial-gradient(circle at 50% 70%,var(--gold) 5px,transparent 6px) 0 0/48px 34px,radial-gradient(circle at 50% 70%,#ff8a8f 5px,transparent 6px) 24px 0/48px 34px;border-top:3px solid #1f6a47;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{filter:brightness(1.5) saturate(1.3)}}
+.flakes{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 2px,transparent 2.6px),radial-gradient(#fff 1.4px,transparent 2px);background-size:90px 90px,55px 55px;opacity:.55;animation:fall 14s linear infinite}
+@keyframes fall{to{background-position:30px 900px,-20px 550px}}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:end;position:relative}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.tree{max-width:200px;margin:0 auto}}
+.tag{display:inline-block;background:#ffffff26;border-radius:99px;padding:2px 14px;font-size:14px}
+header h1{font-size:clamp(32px,5.4vw,50px);margin:12px 0 0}
+header h1 small{display:block;font-size:.5em;opacity:.9;margin-top:8px}
+header p{margin:12px 0 0;color:#e6f6ec;max-width:56ch}
+.tree{width:100%;max-width:300px;justify-self:center;display:block}
+.tree .star{transform-origin:150px 32px;animation:spin 6s ease-in-out infinite}
+@keyframes spin{50%{transform:rotate(12deg) scale(1.1)}}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:26px 0 0;padding:0;list-style:none;position:relative}
+.rules li{background:var(--paper);color:var(--ink);border-radius:18px;padding:12px 16px;font-size:15px;box-shadow:0 4px 0 #0002}
+.rules b{display:block;color:var(--red);font-family:"Huninn",sans-serif;font-weight:400;font-size:18px}
+nav{display:flex;gap:6px;margin-top:26px;flex-wrap:wrap;position:relative}
+nav button{border-radius:18px 18px 0 0;background:#ffffff22;color:#fff}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header>
+  <div class="lights"></div>
+  <div class="flakes"></div>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="tag">期末最後一堂 · 下次見面：二月（若無另行約定）</span>
+        <h1>論交換禮物之隨機分派<small>一個保證不會抽到自己的聖誕實證研究 🎄</small></h1>
+        <p>本次禮物主題是「論文」，只要解釋得通都算，例如寫論文太累，所以送按摩券。抽完籤若有時間，依禮物編號輪流上台答辯，說明這份禮物跟論文有什麼關係。</p>
+      </div>
+      <svg class="tree" viewBox="0 0 300 300" role="img" aria-label="用論文疊成的聖誕樹">
+        <g class="star"><path d="M150 12l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#f5bf45" stroke="#d99a1f" stroke-width="2" stroke-linejoin="round"/></g>
+        <g stroke="#1f6a47" stroke-width="3" stroke-linejoin="round">
+          <path d="M150 50l50 62H100z" fill="#5fc28f"/>
+          <path d="M150 88l72 78H78z" fill="#4bb07d"/>
+          <path d="M150 128l96 92H54z" fill="#3a9d6c"/>
+        </g>
+        <g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7">
+          <path d="M128 96h44M114 148h72M108 158h50M92 204h116M100 194h70"/>
+        </g>
+        <g stroke="#fff" stroke-width="2"><circle cx="122" cy="108" r="7" fill="#e2545a"/><circle cx="180" cy="150" r="7" fill="#f5bf45"/><circle cx="112" cy="176" r="7" fill="#ff8a8f"/><circle cx="196" cy="210" r="8" fill="#e2545a"/><circle cx="84" cy="212" r="7" fill="#f5bf45"/></g>
+        <rect x="134" y="220" width="32" height="26" rx="4" fill="#a4704c" stroke="#7a4f33" stroke-width="3"/>
+        <g transform="translate(176 236)"><rect width="48" height="38" rx="6" fill="#e2545a" stroke="#c23b42" stroke-width="3"/><rect x="20" width="8" height="38" fill="#f5bf45"/><path d="M24 0c-10-14-22-4-10 0M24 0c10-14 22-4 10 0" fill="none" stroke="#f5bf45" stroke-width="4" stroke-linecap="round"/></g>
+        <g transform="translate(84 248)"><rect width="38" height="28" rx="6" fill="#fff" stroke="#e2545a" stroke-width="3"/><rect x="15" width="8" height="28" fill="#2f8f63"/></g>
+        <text x="150" y="292" text-anchor="middle" font-size="13" fill="#fff" font-family="Huninn,sans-serif">Fig. 1　論文樹（Thesis Tree）</text>
+      </svg>
+    </div>
+    <ul class="rules">
+      <li><b>研究主題</b>禮物主題「論文」：只要說得出關聯就算數</li>
+      <li><b>研究限制</b>禮物預算新台幣 500–1000 元</li>
+      <li><b>研究方法</b>早上把禮物放教室後方，貼上編號與姓名</li>
+      <li><b>實驗流程</b>午休線上抽籤，已排除自我引用（不會抽到自己）</li>
+      <li><b>結論</b><span id="ruleGive">照抽到的編號去拿那份禮物</span></li>
+      <li><b>口試答辯</b>有時間的話，依禮物編號上台說明禮物跟論文的關係</li>
+    </ul>
+    <nav role="tablist">
+      <button role="tab" id="t-setup" aria-selected="true">第一章　受試者名單</button>
+      <button role="tab" id="t-draw" aria-selected="false">第二章　午休抽籤</button>
+      <button role="tab" id="t-res" aria-selected="false">第三章　研究結果</button>
+      <button role="tab" id="t-def" aria-selected="false">第四章　口試答辯</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+main{padding:30px 0 40px}
+.defend{background:var(--paper);border:2px solid var(--gold);border-radius:16px;padding:8px 16px;margin:4px auto 0;max-width:34em;font-size:16px}
+.defend[hidden]{display:none}
+.view[hidden]{display:none}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
+textarea{width:100%;min-height:300px;padding:14px 16px;border-radius:18px;border:2px solid var(--line);background:var(--paper) repeating-linear-gradient(transparent 0 calc(1.8em - 1px),var(--line) calc(1.8em - 1px) 1.8em);background-attachment:local;background-position:0 14px;color:inherit;line-height:1.8}
+label{display:block;margin:0 0 6px;font-family:"Huninn",sans-serif}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.opt{margin:18px 0}
+select{width:100%;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:inherit;padding:0 12px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-family:inherit}
+.chk input{width:22px;height:22px;margin-top:3px;accent-color:var(--red)}
+.numlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.numlist div{background:var(--paper);border:2px dashed var(--line);border-radius:14px;padding:8px 12px;display:flex;gap:8px;align-items:baseline}
+.numlist b{color:var(--red);font-family:"Huninn",sans-serif;font-weight:400;font-size:18px}
+.err{color:var(--red);min-height:1.6em}
+h2{font-size:clamp(24px,3.4vw,32px)}
+</style>
+<main class="wrap">
+<section class="view" id="v-setup">
+  <div class="cols">
+    <div>
+      <label for="names">受試者名單（一行一位，順序就是編號）</label>
+      <textarea id="names" spellcheck="false"></textarea>
+      <p class="hint" id="sampleNote">已填入班級名單，共 24 人。若有人沒參加，直接刪掉那一行。</p>
+    </div>
+    <div>
+      <div class="opt">
+        <label for="mode">抽到的編號代表…</label>
+        <select id="mode">
+          <option value="take">去拿那個編號的禮物</option>
+          <option value="give">把自己的禮物送給那個編號的同學</option>
+        </select>
+      </div>
+      <div class="opt">
+        <label class="chk"><input type="checkbox" id="avoid" checked> <span>避免互相引用（A 抽到 B、B 又抽到 A）</span></label>
+      </div>
+      <p class="err" id="err"></p>
+      <button class="pri" id="go">送出審查，開始抽籤 →</button>
+      <p class="hint">按下後配對就封存了，跟雙盲審查一樣，誰都看不到，上台抽才揭曉。重新整理也不會跑掉。</p>
+      <h2 style="margin-top:28px">附錄 A　禮物標籤對照</h2>
+      <p class="hint">早上請每個人在禮物上寫好自己的編號和名字。</p>
+      <div class="numlist" id="numlist"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.stage{background:var(--green2);border:3px dashed var(--green);border-radius:30px;padding:clamp(20px,4vw,40px);text-align:center;position:relative;overflow:hidden;min-height:380px;display:grid;place-content:center;gap:8px}
+.stage .who{font-size:clamp(26px,4.6vw,40px);font-family:"Huninn",sans-serif}
+.orn{position:relative;width:clamp(160px,28vw,220px);margin:28px auto 6px}
+.orn::before{content:"";position:absolute;left:50%;top:-22px;width:46px;height:26px;transform:translateX(-50%);background:var(--gold);border-radius:8px 8px 4px 4px;box-shadow:inset 0 -6px 0 #d99a1f}
+.orn::after{content:"";position:absolute;left:50%;top:-40px;width:22px;height:22px;transform:translateX(-50%);border:4px solid #d99a1f;border-radius:50%}
+.ball{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff9 0 10%,transparent 11%),radial-gradient(circle at 40% 35%,#ff8a8f,var(--red) 55%,var(--red2));display:grid;place-items:center;color:#fff;font-family:"Huninn",sans-serif;font-size:clamp(54px,10vw,84px);box-shadow:0 14px 0 #0001,inset 0 -10px 0 #0002}
+.ball.pop{animation:pop .55s ease-out}
+.orn.swing{animation:swing 1.2s ease-in-out infinite}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes swing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.stage .res{font-size:clamp(19px,3vw,26px);min-height:1.6em;color:var(--red);font-family:"Huninn",sans-serif}
+.stage .idle{color:var(--mute);font-size:18px}
+.stage .idle span{font-size:56px;display:block}
+canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:24px 0 14px}
+.prog{flex:1 1 200px;height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--red) 0 10px,#fff 10px 16px,var(--red) 16px 26px);transition:width .4s}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.chips button{border-radius:18px;background:var(--paper);color:var(--ink);border:2px solid var(--line);text-align:start;padding:8px 14px;min-height:58px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 0 var(--line);font-family:inherit}
+.chips button span{color:var(--red);font-family:"Huninn",sans-serif;font-size:14px}
+.chips button.done{opacity:.5;box-shadow:none;border-style:dashed}
+.chips button.done::after{content:"🎁";margin-left:auto}
+.chips button:not(.done):hover{border-color:var(--red);transform:translateY(-2px)}
+</style>
+<section class="view" id="v-draw" hidden>
+  <div class="stage" id="stage">
+    <canvas id="fx"></canvas>
+    <div class="idle" id="idle"><span>🎅</span>點下面的名字，或按「隨機叫下一位」開始實驗</div>
+    <div class="who" id="who"></div>
+    <div class="orn" id="orn" hidden><div class="ball" id="ball">?</div></div>
+    <div class="res" id="res"></div>
+    <div class="defend" id="defend" hidden></div>
+  </div>
+  <div class="bar">
+    <strong id="count" class="cute">樣本 0 / 0</strong>
+    <div class="prog"><i id="progBar" style="width:0"></i></div>
+    <button class="sec" id="all">一次全部配對 ⚡</button>
+    <button class="pri" id="next">隨機叫下一位 🎲</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <p class="hint" id="noPairs" hidden>還沒送出審查，請先到「第一章　受試者名單」。</p>
+</section>
+
+<style>
+table{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:14px}
+th{color:var(--mute);font-weight:400;font-size:14px;text-align:start;padding:0 14px}
+td{background:var(--paper);padding:12px 14px;text-align:start}
+td:first-child{border-radius:14px 0 0 14px}td:last-child{border-radius:0 14px 14px 0}
+td b{color:var(--red);font-family:"Huninn",sans-serif;font-weight:400}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+dialog{border:0;border-radius:24px;padding:26px;max-width:400px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0007}
+footer{background:var(--red);color:#fff;text-align:center;padding:26px 16px;font-family:"Huninn",sans-serif;font-size:17px}
+footer small{display:block;opacity:.85;font-family:"Chiron GoRound TC",sans-serif;font-size:14px;margin-top:4px}
+</style>
+<section class="view" id="v-res" hidden>
+  <h2 id="resTitle">第三章　研究結果</h2>
+  <p class="hint" id="resHint"></p>
+  <table><thead><tr><th>受試者</th><th id="thCol">引用文獻</th></tr></thead><tbody id="tbody"></tbody></table>
+  <div class="actions">
+    <button class="sec" id="copy">複製參考文獻 📋</button>
+    <button class="sec" id="reset">撤稿重投</button>
+  </div>
+  <p class="hint" id="copyMsg"></p>
+</section>
+
+<style>
+#podium[hidden],#dOrder[hidden]{display:none}
+.podium{overflow:hidden;background:var(--green2);border:3px dashed var(--green);border-radius:30px;padding:clamp(20px,4vw,40px);text-align:center;display:grid;gap:10px}
+.podium .gnum{font-family:"Huninn",sans-serif;font-size:clamp(20px,3vw,26px);color:var(--green)}
+.podium .gnum b{display:block;font-weight:400;font-size:clamp(64px,12vw,110px);line-height:1;color:var(--red)}
+.podium .pres{font-family:"Huninn",sans-serif;font-size:clamp(26px,4.6vw,40px)}
+.podium .recv{color:var(--mute);font-size:17px}
+.timer{font-family:"Huninn",sans-serif;font-size:clamp(44px,8vw,72px);line-height:1}
+.timer.up{color:var(--red);animation:pop .5s}
+.tbar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;max-width:420px;width:100%;margin:0 auto}
+.tbar i{display:block;height:100%;background:var(--gold);transition:width 1s linear}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.row select{width:auto}
+.order{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px;justify-content:center}
+.order button{min-width:48px;padding:0 10px;background:var(--paper);color:var(--ink);border:2px solid var(--line)}
+.order button.cur{background:var(--red);color:#fff;border-color:var(--red)}
+.order button.past{opacity:.5}
+</style>
+<section class="view" id="v-def" hidden>
+  <h2>第四章　口試答辯 🎤</h2>
+  <p class="hint">有時間的話，依禮物編號輪流上台，說明這份禮物跟論文有什麼關係。</p>
+  <p class="hint" id="defNone" hidden>還沒送審，請先到「第一章　受試者名單」。</p>
+  <div class="podium" id="podium" style="margin-top:16px">
+    <div class="gnum">禮物編號<b id="dNum">1</b></div>
+    <div class="pres" id="dPres"></div>
+    <div class="recv" id="dRecv"></div>
+    <div class="timer" id="dTime">1:00</div>
+    <div class="tbar"><i id="dBar" style="width:100%"></i></div>
+    <div class="row">
+      <label for="dLen" style="margin:0">每人</label>
+      <select id="dLen"><option value="30">30 秒</option><option value="60" selected>1 分鐘</option><option value="90">1 分半</option><option value="120">2 分鐘</option></select>
+      <button class="pri" id="dGo">開始計時 ⏱</button>
+      <button class="sec" id="dReset">重新計時</button>
+    </div>
+    <div class="row">
+      <button class="sec" id="dPrev">← 上一位</button>
+      <button class="pri" id="dNext">下一位 →</button>
+    </div>
+  </div>
+  <div class="order" id="dOrder"></div>
+</section>
+</main>
+<footer>致謝　感謝這學期的每一位同學 🎄<small>祝 論文順利、口試圓滿、Reviewer 2 手下留情。二月見！</small></footer>
+
+<dialog id="dlg">
+  <h2 style="font-size:24px">確定要撤稿重投？</h2>
+  <p>目前的配對和已抽結果都會清掉，名單會保留。</p>
+  <div class="actions"><button class="pri" id="yes">撤稿，重新來過</button><button class="sec" id="no">再想想</button></div>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='gift-exchange-v2';
+const SAMPLE=["陳貴成", "何龢", "黃葦婷", "廖凰吟", "盧政益", "張媛琳", "苑文達", "沈珈妤", "梁夢婷", "李思慧", "錢愛慈", "謝因安", "李訓誠", "曾靖淳", "侯政佑", "趙甄婗", "譚潔", "盧耀鈞", "邱柏誠", "廖唯晴", "李竺祐", "羅敏慈", "余星燁", "王永慶"];
+let S={names:SAMPLE.join('\n'),mode:'take',avoid:true,list:[],pairs:null,drawn:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const parse=()=>$('names').value.split('\n').map(s=>s.trim()).filter(Boolean);
+const label=i=>`[${i+1}] ${S.list[i]}`;
+const verb=()=>S.mode==='take'?'去拿':'送給';
+const LINES=['p < .001，極顯著開心','效果量 d = 2.8，超大','信度 α = .99，非常可靠','Reviewer 1：Accept','無需大修，直接接受','結果與假設一致 ✨'];
+
+function makePairs(n,avoid){
+  const p=[...Array(n).keys()];
+  if(avoid&&n>=3){for(let i=n-1;i>0;i--){const j=rnd(i);[p[i],p[j]]=[p[j],p[i]]}return p}
+  for(;;){for(let i=n-1;i>0;i--){const j=rnd(i+1);[p[i],p[j]]=[p[j],p[i]]}if(p.every((v,i)=>v!==i))return p}
+}
+
+function renderSetup(){
+  $('names').value=S.names;$('mode').value=S.mode;$('avoid').checked=S.avoid;
+  const locked=!!S.pairs;
+  [$('names'),$('mode'),$('avoid')].forEach(e=>e.disabled=locked);
+  $('go').textContent=locked?'已送審，前往抽籤 →':'送出審查，開始抽籤 →';
+  $('sampleNote').hidden=false;$('sampleNote').textContent=`目前名單共 ${(locked?S.list:parse()).length} 人。若有人沒參加，直接刪掉那一行。`;
+  const l=locked?S.list:parse();
+  $('numlist').innerHTML=l.map((n,i)=>`<div><b>[${i+1}]</b>${esc(n)}</div>`).join('');
+  $('ruleGive').textContent=S.mode==='take'?'照抽到的編號去拿那份禮物':'把自己的禮物送給抽到的編號';
+}
+function renderDraw(){
+  const has=!!S.pairs,n=S.list.length,d=S.drawn.length;
+  $('noPairs').hidden=has;$('next').disabled=!has||d===n;$('all').disabled=!has||d===n;
+  $('count').textContent=`樣本 ${d} / ${n}`;
+  $('progBar').style.width=n?d/n*100+'%':0;
+  $('chips').innerHTML=S.list.map((nm,i)=>`<button data-i="${i}" class="${S.drawn.includes(i)?'done':''}"><span>[${i+1}]</span>${esc(nm)}</button>`).join('');
+  $('next').textContent=has&&d===n?'資料蒐集完成 🎉':'隨機叫下一位 🎲';
+}
+function renderRes(){
+  const n=S.list.length,done=S.drawn.length;
+  $('thCol').textContent=S.mode==='take'?'去拿這份禮物':'把禮物送給';
+  $('resHint').textContent=!S.pairs?'尚未送審，還沒有資料。':done<n?`還有 ${n-done} 位受試者沒抽，先列出已抽的人。`:'資料蒐集完成！照表拿禮物吧 🎁';
+  const rows=[...S.drawn].sort((a,b)=>a-b);
+  $('tbody').innerHTML=rows.map(i=>`<tr><td>${esc(label(i))}</td><td><b>[${S.pairs[i]+1}]</b> ${esc(S.list[S.pairs[i]])}</td></tr>`).join('');
+}
+const TABS=['setup','draw','res','def'];
+function tab(name){
+  TABS.forEach(k=>{$('t-'+k).setAttribute('aria-selected',k===name);$('v-'+k).hidden=k!==name});
+  if(name==='setup')renderSetup();if(name==='draw')renderDraw();if(name==='res')renderRes();if(name==='def')renderDef();
+}
+TABS.forEach(k=>$('t-'+k).onclick=()=>tab(k));
+
+// 口試答辯：依禮物編號
+let cur=0,left=60,timer=null;
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function recvOf(k){ // 誰收到 k 號禮物
+  if(S.mode==='take'){const i=S.pairs.indexOf(k);return S.drawn.includes(i)?i:-1}
+  return S.drawn.includes(k)?S.pairs[k]:-1;
+}
+function stopT(){clearInterval(timer);timer=null;$('dGo').textContent='開始計時 ⏱'}
+function resetT(){stopT();left=+$('dLen').value;$('dTime').textContent=fmt(left);$('dTime').classList.remove('up');$('dBar').style.width='100%'}
+function renderDef(){
+  const has=!!S.pairs,n=S.list.length;
+  $('defNone').hidden=has;$('podium').hidden=!has;$('dOrder').hidden=!has;
+  if(!has)return;
+  cur=Math.min(cur,n-1);
+  const r=recvOf(cur);
+  $('dNum').textContent=`[${cur+1}]`;
+  $('dPres').textContent=`請 ${S.list[cur]} 上台答辯`;
+  $('dRecv').textContent=r<0?'收禮的人：尚未揭曉':`收到這份禮物的是 [${r+1}] ${S.list[r]}`;
+  $('dPrev').disabled=cur===0;$('dNext').textContent=cur===n-1?'答辯結束 🎓':'下一位 →';
+  $('dOrder').innerHTML=S.list.map((_,k)=>`<button data-k="${k}" class="${k===cur?'cur':k<cur?'past':''}" aria-label="禮物 ${k+1} 號">${k+1}</button>`).join('');
+}
+$('dGo').onclick=()=>{
+  if(timer)return stopT();
+  if(left<=0)resetT();
+  $('dGo').textContent='暫停 ⏸';
+  const total=+$('dLen').value;
+  timer=setInterval(()=>{
+    left--;$('dTime').textContent=fmt(Math.max(left,0));$('dBar').style.width=Math.max(left,0)/total*100+'%';
+    if(left<=0){stopT();$('dTime').textContent='時間到！請委員提問 😆';$('dTime').classList.add('up');confettiAt($('podium'))}
+  },1000);
+};
+$('dReset').onclick=resetT;$('dLen').onchange=resetT;
+const go=k=>{cur=k;resetT();renderDef()};
+$('dPrev').onclick=()=>{if(cur>0)go(cur-1)};
+$('dNext').onclick=()=>{if(cur<S.list.length-1)go(cur+1);else{stopT();$('dPres').textContent='全員口試通過，恭喜畢業（禮物版）🎓';$('dRecv').textContent='';confettiAt($('podium'))}};
+$('dOrder').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.k)};
+
+$('names').oninput=()=>{S.names=$('names').value;save();renderSetup()};
+$('mode').onchange=()=>{S.mode=$('mode').value;save();renderSetup()};
+$('avoid').onchange=()=>{S.avoid=$('avoid').checked;save()};
+$('go').onclick=()=>{
+  if(S.pairs)return tab('draw');
+  const l=parse();
+  if(l.length<2){$('err').textContent='樣本數不足：至少要兩個人才能交換喔。';return}
+  const dup=l.find((x,i)=>l.indexOf(x)!==i);
+  if(dup){$('err').textContent=`「${dup}」重複了，請加上座號區分一下。`;return}
+  $('err').textContent='';
+  S.list=l;S.pairs=makePairs(l.length,S.avoid);S.drawn=[];save();tab('draw');
+};
+
+let busy=false;
+function draw(i){
+  if(busy||!S.pairs||S.drawn.includes(i))return;
+  busy=true;
+  const n=S.list.length,target=S.pairs[i],ball=$('ball'),orn=$('orn');
+  $('idle').hidden=true;orn.hidden=false;orn.classList.add('swing');
+  $('who').textContent=`受試者 [${i+1}] ${S.list[i]}`;$('res').textContent='分析資料中…';$('defend').hidden=true;
+  const finish=()=>{
+    orn.classList.remove('swing');
+    ball.textContent=target+1;ball.classList.remove('pop');void ball.offsetWidth;ball.classList.add('pop');
+    $('res').textContent=`引用 [${target+1}]！${verb()} ${S.list[target]}　·　${LINES[rnd(LINES.length)]}`;
+    S.drawn.push(i);save();renderDraw();confettiAt($('stage'));busy=false;
+  };
+  if(reduce)return finish();
+  const others=[...Array(n).keys()].filter(x=>x!==i);
+  let t=0,delay=50;
+  const tick=()=>{ball.textContent=others[rnd(others.length)]+1;t+=delay;delay*=1.09;if(t<2400)setTimeout(tick,delay);else finish()};
+  tick();
+}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)draw(+b.dataset.i)};
+$('next').onclick=()=>{const left=S.list.map((_,i)=>i).filter(i=>!S.drawn.includes(i));if(left.length)draw(left[rnd(left.length)])};
+$('all').onclick=()=>{
+  if(busy||!S.pairs)return;
+  S.list.forEach((_,i)=>{if(!S.drawn.includes(i))S.drawn.push(i)});
+  save();renderDraw();confettiAt($('stage'));
+  setTimeout(()=>tab('res'),reduce?0:900);
+};
+$('copy').onclick=async()=>{
+  const rows=[...S.drawn].sort((a,b)=>a-b);
+  const txt='🎄 歲末交換禮物・參考文獻\n'+rows.map(i=>`${label(i)} → ${verb()} [${S.pairs[i]+1}] ${S.list[S.pairs[i]]}`).join('\n');
+  try{await navigator.clipboard.writeText(txt);$('copyMsg').textContent='已複製，可以貼到班群。'}catch(e){$('copyMsg').textContent='瀏覽器不讓複製，請直接選取表格。'}
+};
+$('reset').onclick=()=>{try{$('dlg').showModal()}catch(e){}};
+$('no').onclick=()=>$('dlg').close();
+$('yes').onclick=()=>{S.pairs=null;S.drawn=[];S.list=[];save();$('dlg').close();$('idle').hidden=false;$('defend').hidden=true;$('orn').hidden=true;$('who').textContent='';$('res').textContent='';tab('setup')};
+
+const cv=$('fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+function confettiAt(host){host.style.position='relative';host.appendChild(cv);parts=[];confetti()}
+function confetti(){
+  if(reduce)return;
+  const r=cv.getBoundingClientRect();if(!r.width)return;cv.width=r.width;cv.height=r.height;
+  const cols=['#e2545a','#f5bf45','#ffffff','#2f8f63','#ff8a8f'];
+  for(let k=0;k<150;k++)parts.push({x:r.width/2,y:r.height*0.45,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,s:Math.random()*7+5,c:cols[k%5],a:Math.random()*6,l:130,round:k%3===0});
+  if(!raf)loop();
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.l-->0);
+  for(const p of parts){p.vy+=.33;p.x+=p.vx;p.y+=p.vy;p.a+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;if(p.round){cx.beginPath();cx.arc(0,0,p.s/2.5,0,7);cx.fill()}else cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
+  raf=parts.length?requestAnimationFrame(loop):0;
+}
+tab(S.pairs?'draw':'setup');
+}
+</script>
+</body>
+</html>
